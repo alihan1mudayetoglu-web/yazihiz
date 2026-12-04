@@ -1,600 +1,527 @@
+const $ = (id) => document.getElementById(id);
 
-const $ = id => document.getElementById(id);
-
-const passages = {
-  tr: [
-    "Teknoloji her geçen gün gelişiyor ve hayatımızı değiştiriyor. Bilgisayarlar sayesinde yeni bilgiler öğrenebilir, farklı projeler geliştirebilir ve hayallerimizi gerçeğe dönüştürebiliriz.",
-    "Başarıya ulaşmak için düzenli çalışmak ve sabırlı olmak gerekir. Her yeni gün kendimizi geliştirmek için farklı bir fırsat sunar.",
-    "Yazılım dünyası hayal gücünü gerçeğe dönüştürmenin en güzel yollarından biridir. Küçük adımlarla başlayarak büyük projeler oluşturabiliriz."
-  ],
-  en: [
-    "Technology is changing our world every day. Computers help us learn new things, build creative projects and turn our ideas into reality.",
-    "Success comes from patience and regular practice. Every new day gives us another chance to improve our skills.",
-    "Programming is a creative way to solve problems and build something useful. Great projects often start with a simple idea."
-  ]
+const wordPools = {
+    tr: [
+        "yazilim gelistirmek yeni fikirler uretmek ve teknolojiyi kesfetmek cok eglencelidir",
+        "klavye kullanma hizini artirmak icin her gun duzenli olarak pratik yapmalisin",
+        "basarili olmak icin sabirli olmali ve kendini gelistirmeye devam etmelisin",
+        "bilgisayar dunyasinda ogrenilecek cok fazla yeni bilgi ve heyecan verici konu vardir",
+        "programlama mantigini anlamak yeni projeler olusturmanin en onemli adimlarindan biridir"
+    ],
+    en: [
+        "learning new skills and creating exciting projects can make every day more interesting",
+        "practice every day and improve your typing speed with patience and confidence",
+        "technology gives people many opportunities to create useful things and solve problems",
+        "keep learning new things and never stop exploring the world of programming",
+        "typing faster requires practice focus accuracy and a comfortable keyboard position"
+    ]
 };
 
-let duration = 30;
-let language = "tr";
 let currentText = "";
 let typed = "";
 let errors = 0;
-let timeLeft = duration;
-let timerInterval = null;
+let timeLeft = 30;
+let totalTime = 30;
 let started = false;
 let finished = false;
+let timerInterval = null;
 let soundEnabled = true;
 let audioContext = null;
 
-const HISTORY_KEY = "yh_history";
-const PROFILE_KEY = "yh_profile";
-const LEADER_KEY = "yh_leaderboard";
+let reactionStartTime = 0;
+let reactionTimeout = null;
+let reactionWaiting = false;
+let reactionReady = false;
 
-function getHistory() {
-  return JSON.parse(localStorage.getItem(HISTORY_KEY) || "[]");
+let scrambleAnswer = "";
+
+function randomPhrase() {
+    const language = $("language").value;
+    const pool = wordPools[language];
+    return pool[Math.floor(Math.random() * pool.length)];
 }
-
-function getProfile() {
-  return JSON.parse(localStorage.getItem(PROFILE_KEY) || '{"name":"Misafir"}');
-}
-
-function getLeaders() {
-  return JSON.parse(localStorage.getItem(LEADER_KEY) || "[]");
-}
-
-function saveHistory(data) {
-  localStorage.setItem(HISTORY_KEY, JSON.stringify(data));
-}
-
-function playSound(frequency = 600, length = 0.045) {
-  if (!soundEnabled) return;
-
-  try {
-    audioContext ||= new (window.AudioContext || window.webkitAudioContext)();
-    if (audioContext.state === "suspended") audioContext.resume();
-
-    const oscillator = audioContext.createOscillator();
-    const gain = audioContext.createGain();
-
-    oscillator.frequency.value = frequency;
-    oscillator.type = "sine";
-    gain.gain.value = 0.035;
-
-    oscillator.connect(gain);
-    gain.connect(audioContext.destination);
-
-    oscillator.start();
-    gain.gain.exponentialRampToValueAtTime(0.001, audioContext.currentTime + length);
-    oscillator.stop(audioContext.currentTime + length);
-  } catch (error) {
-    console.warn("Ses oynatılamadı:", error);
-  }
-}
-
-function setPage(page) {
-  document.querySelectorAll(".page").forEach(p => p.classList.remove("active"));
-  document.querySelectorAll(".nav-btn").forEach(b => b.classList.remove("active"));
-
-  $(page)?.classList.add("active");
-  document.querySelector(`[data-page="${page}"]`)?.classList.add("active");
-
-  if (page === "history") renderHistory();
-  if (page === "records") renderRecords();
-  if (page === "leaderboard") renderLeaderboard();
-}
-
-document.querySelectorAll(".nav-btn").forEach(button => {
-  button.addEventListener("click", () => setPage(button.dataset.page));
-});
-
-document.querySelector("[data-home]").addEventListener("click", event => {
-  event.preventDefault();
-  setPage("test");
-});
 
 function newPassage() {
-  const list = passages[language];
-  currentText = list[Math.floor(Math.random() * list.length)];
+    currentText = "";
+    for (let i = 0; i < 8; i++) {
+        currentText += randomPhrase() + " ";
+    }
+}
+
+function extendText() {
+    if (currentText.length - typed.length < 250) {
+        for (let i = 0; i < 5; i++) {
+            currentText += randomPhrase() + " ";
+        }
+    }
 }
 
 function renderText() {
-  const display = $("textDisplay");
-  const fragment = document.createDocumentFragment();
+    const display = $("textDisplay");
+    const fragment = document.createDocumentFragment();
 
-  for (let i = 0; i < currentText.length; i++) {
-    const span = document.createElement("span");
-    span.textContent = currentText[i];
+    display.innerHTML = "";
 
-    if (i < typed.length) {
-      span.className = typed[i] === currentText[i] ? "correct" : "incorrect";
-    } else if (i === typed.length && !finished) {
-      span.className = "current";
+    for (let i = 0; i < currentText.length; i++) {
+        const span = document.createElement("span");
+        span.textContent = currentText[i];
+
+        if (i < typed.length) {
+            if (typed[i] === currentText[i]) {
+                span.classList.add("correct");
+            } else {
+                span.classList.add("incorrect");
+            }
+        } else if (i === typed.length) {
+            span.classList.add("current");
+        }
+
+        fragment.appendChild(span);
     }
 
-    fragment.appendChild(span);
-  }
+    display.appendChild(fragment);
 
-  display.replaceChildren(fragment);
+    const current = display.querySelector(".current");
+    if (current) {
+        current.scrollIntoView({ block: "nearest" });
+    }
+}
 
-  const current = display.querySelector(".current");
-  if (current) {
-    const targetScroll = Math.max(0, current.offsetTop - display.offsetTop - 55);
-    display.scrollTo({ top: targetScroll, behavior: "smooth" });
-  }
+function getCorrectCount() {
+    let count = 0;
+
+    for (let i = 0; i < typed.length; i++) {
+        if (typed[i] === currentText[i]) {
+            count++;
+        }
+    }
+
+    return count;
 }
 
 function calculateStats() {
-  const correct = [...typed].filter((char, i) => char === currentText[i]).length;
-  const elapsed = Math.max(1, duration - timeLeft);
-  const wpm = Math.round((correct / 5) / (elapsed / 60));
-  const accuracy = typed.length ? Math.round((correct / typed.length) * 100) : 100;
+    const elapsed = Math.max(1, totalTime - timeLeft);
+    const correct = getCorrectCount();
 
-  $("wpm").textContent = wpm;
-  $("accuracy").textContent = `%${accuracy}`;
-  $("errors").textContent = errors;
-  $("timer").textContent = timeLeft;
+    const wpm = Math.round((correct / 5) / (elapsed / 60));
+    const accuracy = typed.length === 0
+        ? 100
+        : Math.round((correct / typed.length) * 100);
 
-  return { wpm, accuracy, correct };
+    $("wpm").textContent = wpm;
+    $("accuracy").textContent = "%" + accuracy;
+    $("errors").textContent = errors;
+    $("timer").textContent = timeLeft;
 }
 
-function startTimer() {
-  if (started || finished) return;
+function playSound(type) {
+    if (!soundEnabled) return;
 
-  started = true;
-  $("typingStatus").textContent = "Test devam ediyor...";
+    try {
+        const AudioContextClass =
+            window.AudioContext || window.webkitAudioContext;
 
-  timerInterval = setInterval(() => {
-    timeLeft--;
+        if (!AudioContextClass) return;
+
+        if (!audioContext) {
+            audioContext = new AudioContextClass();
+        }
+
+        if (audioContext.state === "suspended") {
+            audioContext.resume();
+        }
+
+        const oscillator = audioContext.createOscillator();
+        const gain = audioContext.createGain();
+
+        oscillator.connect(gain);
+        gain.connect(audioContext.destination);
+
+        if (type === "correct") {
+            oscillator.frequency.value = 700;
+            oscillator.type = "sine";
+        } else {
+            oscillator.frequency.value = 180;
+            oscillator.type = "triangle";
+        }
+
+        const now = audioContext.currentTime;
+
+        gain.gain.setValueAtTime(0.0001, now);
+        gain.gain.exponentialRampToValueAtTime(0.12, now + 0.01);
+        gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.12);
+
+        oscillator.start(now);
+        oscillator.stop(now + 0.13);
+    } catch (error) {
+        console.warn("Ses calistirilamadi:", error);
+    }
+}
+
+function startTest() {
+    clearInterval(timerInterval);
+
+    typed = "";
+    errors = 0;
+    started = false;
+    finished = false;
+
+    totalTime = Number($("duration").value);
+    timeLeft = totalTime;
+
+    newPassage();
+    renderText();
+
+    $("typingInput").value = "";
+    $("typingInput").disabled = false;
+    $("typingInput").focus();
+
+    $("result-panel").classList.add("hidden");
+    $("status").textContent = "Hazır";
+
     calculateStats();
-
-    if (timeLeft <= 0) finishTest();
-  }, 1000);
 }
 
-function resetTest() {
-  clearInterval(timerInterval);
-  timerInterval = null;
+function beginTimer() {
+    if (started) return;
 
-  typed = "";
-  errors = 0;
-  timeLeft = duration;
-  started = false;
-  finished = false;
+    started = true;
+    $("status").textContent = "Test devam ediyor";
 
-  $("typingInput").disabled = false;
-  $("typingInput").value = "";
-  $("typingInput").focus();
+    timerInterval = setInterval(() => {
+        timeLeft--;
+        calculateStats();
 
-  $("resultPanel").classList.add("hidden");
-  $("typingStatus").textContent = "Başlamak için yazmaya başla";
+        if (timeLeft <= 0) {
+            finishTest();
+        }
+    }, 1000);
+}
 
-  newPassage();
-  renderText();
-  calculateStats();
+function handleInput() {
+    if (finished) return;
+
+    const input = $("typingInput");
+    const newTyped = input.value.toLowerCase();
+
+    if (newTyped.length < typed.length) {
+        typed = newTyped;
+        errors = 0;
+
+        for (let i = 0; i < typed.length; i++) {
+            if (typed[i] !== currentText[i]) errors++;
+        }
+
+        renderText();
+        calculateStats();
+        return;
+    }
+
+    if (newTyped.length > typed.length + 1) {
+        input.value = typed;
+        return;
+    }
+
+    if (newTyped.length === typed.length + 1) {
+        const character = newTyped[newTyped.length - 1];
+
+        if (character === currentText[typed.length]) {
+            playSound("correct");
+        } else {
+            errors++;
+            playSound("wrong");
+        }
+
+        typed = newTyped;
+
+        beginTimer();
+        extendText();
+        renderText();
+        calculateStats();
+    }
 }
 
 function finishTest() {
-  if (finished) return;
+    if (finished) return;
 
-  finished = true;
-  clearInterval(timerInterval);
+    finished = true;
+    clearInterval(timerInterval);
 
-  $("typingInput").disabled = true;
-  $("typingStatus").textContent = "Test tamamlandı";
+    $("typingInput").disabled = true;
+    $("status").textContent = "Test tamamlandı";
 
-  const stats = calculateStats();
-  const profile = getProfile();
-  const history = getHistory();
+    const correct = getCorrectCount();
+    const elapsed = Math.max(1, totalTime - timeLeft);
+    const wpm = Math.round((correct / 5) / (elapsed / 60));
+    const accuracy = typed.length === 0
+        ? 0
+        : Math.round((correct / typed.length) * 100);
 
-  const result = {
-    name: profile.name || "Misafir",
-    wpm: stats.wpm,
-    accuracy: stats.accuracy,
-    errors,
-    date: new Date().toISOString()
-  };
+    $("finalWpm").textContent = wpm;
+    $("finalAccuracy").textContent = "%" + accuracy;
+    $("finalErrors").textContent = errors;
 
-  history.push(result);
-  saveHistory(history.slice(-100));
+    $("result-panel").classList.remove("hidden");
 
-  const leaders = getLeaders();
-  leaders.push(result);
-  localStorage.setItem(LEADER_KEY, JSON.stringify(leaders.slice(-100)));
-
-  const previousBest = Number(localStorage.getItem("yh_best_wpm") || 0);
-  const isRecord = stats.wpm > previousBest;
-
-  if (isRecord) {
-    localStorage.setItem("yh_best_wpm", String(stats.wpm));
-  }
-
-  $("resultWpm").textContent = stats.wpm;
-  $("resultAccuracy").textContent = `%${stats.accuracy}`;
-  $("resultErrors").textContent = errors;
-  $("newRecordMessage").textContent = isRecord ? "🎉 Yeni kişisel rekor!" : "Güzel iş! Bir sonraki testte daha iyisini yapabilirsin.";
-
-  $("resultPanel").classList.remove("hidden");
-  playSound(850, 0.2);
-
-  renderRecords();
+    saveResult(wpm, accuracy);
+    updateProfile();
 }
 
-function handleKeydown(event) {
-  if (finished) {
-    event.preventDefault();
-    return;
-  }
+function saveResult(wpm, accuracy) {
+    const history = JSON.parse(localStorage.getItem("yh_history") || "[]");
 
-  if (event.ctrlKey || event.metaKey || event.altKey) {
-    event.preventDefault();
-    return;
-  }
-
-  if (event.key === "Escape") {
-    event.preventDefault();
-    resetTest();
-    return;
-  }
-
-  if (event.key === "Tab" || event.key === "Enter") {
-    event.preventDefault();
-    return;
-  }
-
-  if (event.key === "Backspace") {
-    event.preventDefault();
-
-    if (typed.length > 0) {
-      typed = typed.slice(0, -1);
-      renderText();
-      calculateStats();
-    }
-    return;
-  }
-
-  if (event.key.length !== 1) return;
-
-  event.preventDefault();
-
-  if (typed.length >= currentText.length) return;
-
-  startTimer();
-
-  const expected = currentText[typed.length];
-  const pressed = event.key;
-
-  typed += pressed;
-
-  if (pressed === expected) {
-    playSound(650, 0.035);
-  } else {
-    errors++;
-    playSound(180, 0.08);
-  }
-
-  renderText();
-  calculateStats();
-
-  if (typed.length >= currentText.length) {
-    finishTest();
-  }
-}
-
-$("typingInput").addEventListener("keydown", handleKeydown);
-
-$("typingInput").addEventListener("paste", event => {
-  event.preventDefault();
-});
-
-$("typingInput").addEventListener("input", () => {
-  // Klavyeden girilmeyen metinlerin test sonucunu değiştirmesini önle.
-  $("typingInput").value = "";
-});
-
-$("typingArea").addEventListener("click", () => {
-  if (!$("typingInput").disabled) $("typingInput").focus();
-});
-
-$("resetBtn").addEventListener("click", resetTest);
-$("againBtn").addEventListener("click", resetTest);
-
-document.querySelectorAll("[data-time]").forEach(button => {
-  button.addEventListener("click", () => {
-    duration = Number(button.dataset.time);
-    document.querySelectorAll("[data-time]").forEach(b => b.classList.remove("active"));
-    button.classList.add("active");
-    resetTest();
-  });
-});
-
-document.querySelectorAll("[data-language]").forEach(button => {
-  button.addEventListener("click", () => {
-    language = button.dataset.language;
-    document.querySelectorAll("[data-language]").forEach(b => b.classList.remove("active"));
-    button.classList.add("active");
-    resetTest();
-  });
-});
-
-$("soundToggle").addEventListener("click", () => {
-  soundEnabled = !soundEnabled;
-  $("soundToggle").classList.toggle("active", soundEnabled);
-  $("soundToggle").textContent = soundEnabled ? "Açık 🔊" : "Kapalı 🔇";
-  if (soundEnabled) playSound();
-});
-
-function renderRecords() {
-  const history = getHistory();
-  const bestWpm = Math.max(0, ...history.map(item => item.wpm));
-  const bestAccuracy = Math.max(0, ...history.map(item => item.accuracy));
-
-  $("bestWpm").textContent = bestWpm;
-  $("bestAccuracy").textContent = `%${bestAccuracy}`;
-  $("totalTests").textContent = history.length;
-}
-
-function renderLeaderboard() {
-  const today = new Date().toDateString();
-  const leaders = getLeaders()
-    .filter(item => new Date(item.date).toDateString() === today)
-    .sort((a, b) => b.wpm - a.wpm)
-    .slice(0, 20);
-
-  const list = $("leaderboardList");
-  list.replaceChildren();
-
-  if (!leaders.length) {
-    list.textContent = "Henüz bugün kaydedilmiş bir sonuç yok.";
-    return;
-  }
-
-  leaders.forEach((item, index) => {
-    const row = document.createElement("div");
-    row.className = "leader-row";
-
-    [String(index + 1), item.name, `${item.wpm} WPM`, `%${item.accuracy}`].forEach((value, i) => {
-      const cell = document.createElement(i === 2 ? "strong" : "span");
-      cell.textContent = value;
-      row.appendChild(cell);
+    history.unshift({
+        wpm,
+        accuracy,
+        errors,
+        date: new Date().toLocaleString("tr-TR")
     });
 
-    list.appendChild(row);
-  });
+    localStorage.setItem("yh_history", JSON.stringify(history.slice(0, 30)));
+
+    const best = Number(localStorage.getItem("yh_best_wpm") || 0);
+
+    if (wpm > best) {
+        localStorage.setItem("yh_best_wpm", wpm);
+    }
+
+    const leaderboard = JSON.parse(
+        localStorage.getItem("yh_leaderboard") || "[]"
+    );
+
+    const profile = JSON.parse(localStorage.getItem("yh_profile") || "{}");
+
+    leaderboard.push({
+        name: profile.name || "Oyuncu",
+        wpm,
+        accuracy
+    });
+
+    leaderboard.sort((a, b) => b.wpm - a.wpm);
+
+    localStorage.setItem(
+        "yh_leaderboard",
+        JSON.stringify(leaderboard.slice(0, 10))
+    );
 }
 
-function drawChart(history) {
-  const canvas = $("historyChart");
-  const ctx = canvas.getContext("2d");
-  const rect = canvas.getBoundingClientRect();
-  const ratio = window.devicePixelRatio || 1;
+function showPage(pageName) {
+    document.querySelectorAll(".page").forEach(page => {
+        page.classList.remove("active");
+    });
 
-  canvas.width = rect.width * ratio;
-  canvas.height = 240 * ratio;
-  ctx.scale(ratio, ratio);
+    document.querySelectorAll(".nav-btn").forEach(button => {
+        button.classList.remove("active");
+    });
 
-  const width = rect.width;
-  const height = 240;
-  ctx.clearRect(0, 0, width, height);
+    $(pageName).classList.add("active");
 
-  if (!history.length) {
-    ctx.fillStyle = "#82918e";
-    ctx.font = "14px Inter";
-    ctx.fillText("Grafik için henüz test sonucu yok.", 10, 35);
-    return;
-  }
+    const navButton = document.querySelector(
+        `.nav-btn[data-page="${pageName}"]`
+    );
 
-  const data = history.slice(-10);
-  const max = Math.max(20, ...data.map(item => item.wpm));
-  const step = width / Math.max(1, data.length - 1);
+    if (navButton) navButton.classList.add("active");
 
-  ctx.strokeStyle = "#25343c";
-  ctx.lineWidth = 1;
-
-  for (let i = 0; i < 4; i++) {
-    const y = 20 + i * 60;
-    ctx.beginPath();
-    ctx.moveTo(0, y);
-    ctx.lineTo(width, y);
-    ctx.stroke();
-  }
-
-  ctx.strokeStyle = "#38e69b";
-  ctx.lineWidth = 3;
-  ctx.beginPath();
-
-  data.forEach((item, i) => {
-    const x = data.length === 1 ? width / 2 : i * step;
-    const y = height - 20 - (item.wpm / max) * 190;
-    if (i === 0) ctx.moveTo(x, y);
-    else ctx.lineTo(x, y);
-  });
-
-  ctx.stroke();
-
-  data.forEach((item, i) => {
-    const x = data.length === 1 ? width / 2 : i * step;
-    const y = height - 20 - (item.wpm / max) * 190;
-
-    ctx.fillStyle = "#38e69b";
-    ctx.beginPath();
-    ctx.arc(x, y, 4, 0, Math.PI * 2);
-    ctx.fill();
-  });
+    if (pageName === "history") renderHistory();
+    if (pageName === "leaderboard") renderLeaderboard();
+    if (pageName === "profile") updateProfile();
 }
 
 function renderHistory() {
-  const history = getHistory();
-  drawChart(history);
+    const history = JSON.parse(localStorage.getItem("yh_history") || "[]");
+    const container = $("historyList");
 
-  const list = $("historyList");
-  list.replaceChildren();
+    if (!history.length) {
+        container.textContent = "Henüz test geçmişin bulunmuyor.";
+        return;
+    }
 
-  if (!history.length) {
-    list.textContent = "Henüz test geçmişin bulunmuyor.";
-    return;
-  }
-
-  history.slice().reverse().forEach(item => {
-    const row = document.createElement("div");
-    row.className = "leader-row";
-
-    [
-      new Date(item.date).toLocaleDateString("tr-TR"),
-      item.name,
-      `${item.wpm} WPM`,
-      `%${item.accuracy}`
-    ].forEach(value => {
-      const cell = document.createElement("span");
-      cell.textContent = value;
-      row.appendChild(cell);
-    });
-
-    list.appendChild(row);
-  });
+    container.innerHTML = history.map(item => `
+        <div class="table-row">
+            <span>${item.date}</span>
+            <span>${item.wpm} WPM</span>
+            <span>%${item.accuracy}</span>
+            <span>${item.errors} hata</span>
+        </div>
+    `).join("");
 }
 
-// PROFİL
-function loadProfile() {
-  const profile = getProfile();
-  $("profileName").value = profile.name;
-  $("userMini").textContent = profile.name;
-  $("profileAvatar").textContent = profile.name.charAt(0).toUpperCase() || "?";
+function renderLeaderboard() {
+    const leaderboard = JSON.parse(
+        localStorage.getItem("yh_leaderboard") || "[]"
+    );
+
+    const container = $("leaderboardList");
+
+    if (!leaderboard.length) {
+        container.textContent = "Henüz sıralama bulunmuyor.";
+        return;
+    }
+
+    container.innerHTML = leaderboard.map((item, index) => `
+        <div class="table-row">
+            <span>${index + 1}</span>
+            <span>${escapeHTML(item.name)}</span>
+            <span>${item.wpm}</span>
+            <span>%${item.accuracy}</span>
+        </div>
+    `).join("");
 }
 
-$("saveProfile").addEventListener("click", () => {
-  const name = $("profileName").value.trim();
+function escapeHTML(value) {
+    return String(value).replace(/[&<>"']/g, char => ({
+        "&": "&amp;",
+        "<": "&lt;",
+        ">": "&gt;",
+        '"': "&quot;",
+        "'": "&#039;"
+    })[char]);
+}
 
-  if (!name) {
-    $("profileMessage").textContent = "Lütfen bir kullanıcı adı yaz.";
-    return;
-  }
+function updateProfile() {
+    const profile = JSON.parse(localStorage.getItem("yh_profile") || "{}");
 
-  localStorage.setItem(PROFILE_KEY, JSON.stringify({ name }));
-  $("profileMessage").textContent = "Profil kaydedildi!";
-  loadProfile();
-});
+    $("username").value = profile.name || "";
+    $("bestWpm").textContent = localStorage.getItem("yh_best_wpm") || 0;
 
-// REFLEKS TESTİ
-let reactionState = "idle";
-let reactionTimeout = null;
-let reactionStart = 0;
-let reactionBest = Number(localStorage.getItem("yh_reaction_best") || 0);
+    const history = JSON.parse(localStorage.getItem("yh_history") || "[]");
+    $("totalTests").textContent = history.length;
+}
+
+// Refleks testi
 
 function startReaction() {
-  clearTimeout(reactionTimeout);
-  reactionState = "waiting";
+    clearTimeout(reactionTimeout);
 
-  $("reactionBox").className = "reaction-box waiting";
-  $("reactionBox").textContent = "Bekle... Yeşil olunca tıkla!";
-  $("reactionResult").textContent = "";
+    reactionWaiting = true;
+    reactionReady = false;
 
-  $("reactionBtn").textContent = "Bekleniyor...";
+    $("reactionArea").className = "reaction-area waiting";
+    $("reactionArea").textContent = "Yeşil olmasını bekle...";
+    $("reactionResult").textContent = "";
 
-  reactionTimeout = setTimeout(() => {
-    if (reactionState !== "waiting") return;
+    const delay = 1500 + Math.random() * 3500;
 
-    reactionState = "go";
-    reactionStart = performance.now();
-    $("reactionBox").className = "reaction-box go";
-    $("reactionBox").textContent = "ŞİMDİ TIKLA!";
-  }, 1500 + Math.random() * 3500);
+    reactionTimeout = setTimeout(() => {
+        reactionReady = true;
+        reactionWaiting = false;
+        reactionStartTime = performance.now();
+
+        $("reactionArea").className = "reaction-area ready";
+        $("reactionArea").textContent = "ŞİMDİ TIKLA!";
+    }, delay);
 }
 
 function reactionClick() {
-  if (reactionState === "waiting") {
-    clearTimeout(reactionTimeout);
-    reactionState = "idle";
-    $("reactionBox").className = "reaction-box";
-    $("reactionBox").textContent = "Çok erken! Tekrar dene.";
-    $("reactionResult").textContent = "Biraz daha sabırlı ol.";
-    $("reactionBtn").textContent = "Tekrar Başlat";
-    return;
-  }
-
-  if (reactionState === "go") {
-    const ms = Math.round(performance.now() - reactionStart);
-    reactionState = "idle";
-
-    if (!reactionBest || ms < reactionBest) {
-      reactionBest = ms;
-      localStorage.setItem("yh_reaction_best", String(ms));
-      $("reactionResult").textContent = `${ms} ms · Yeni kişisel rekor!`;
-    } else {
-      $("reactionResult").textContent = `${ms} ms · En iyi skorun: ${reactionBest} ms`;
+    if (reactionWaiting) {
+        clearTimeout(reactionTimeout);
+        reactionWaiting = false;
+        $("reactionArea").className = "reaction-area";
+        $("reactionArea").textContent = "Çok erken tıkladın!";
+        $("reactionResult").textContent = "Tekrar dene.";
+        return;
     }
 
-    $("reactionBox").className = "reaction-box";
-    $("reactionBox").textContent = "Güzel refleks!";
-    $("reactionBtn").textContent = "Tekrar Başlat";
-    playSound(750, 0.1);
-  }
+    if (!reactionReady) return;
+
+    const reaction = Math.round(performance.now() - reactionStartTime);
+    reactionReady = false;
+
+    $("reactionArea").className = "reaction-area";
+    $("reactionArea").textContent = "Sonuç: " + reaction + " ms";
+    $("reactionResult").textContent = "Tepki süren: " + reaction + " ms";
+
+    const best = Number(localStorage.getItem("yh_reaction_best") || 99999);
+
+    if (reaction < best) {
+        localStorage.setItem("yh_reaction_best", reaction);
+        $("reactionResult").textContent += " | Yeni rekor!";
+    }
 }
 
-$("reactionBtn").addEventListener("click", () => {
-  if (reactionState === "go" || reactionState === "waiting") {
-    reactionClick();
-  } else {
-    startReaction();
-  }
-});
+// Kelime karıştırma
 
-$("reactionBox").addEventListener("click", reactionClick);
-
-// KELİME AVI
-const gameWords = [
-  "BILGISAYAR", "TEKNOLOJI", "YAZILIM", "KLAVYE",
-  "PROGRAM", "INTERNET", "OYUNLAR", "GELISIM",
-  "ROBOT", "EKRAN", "TASARIM", "KODLAMA"
+const scrambleWords = [
+    "bilgisayar",
+    "programlama",
+    "klavye",
+    "teknoloji",
+    "internet",
+    "yazilim",
+    "gelistirme",
+    "robot"
 ];
 
-let currentWord = "";
-let scrambleScore = 0;
+function startScramble() {
+    scrambleAnswer = scrambleWords[
+        Math.floor(Math.random() * scrambleWords.length)
+    ];
 
-function shuffleWord(word) {
-  let letters = word.split("");
+    let mixed = scrambleAnswer.split("");
 
-  for (let i = letters.length - 1; i > 0; i--) {
-    const j = Math.floor(Math.random() * (i + 1));
-    [letters[i], letters[j]] = [letters[j], letters[i]];
-  }
+    for (let i = mixed.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [mixed[i], mixed[j]] = [mixed[j], mixed[i]];
+    }
 
-  let shuffled = letters.join("");
-  if (shuffled === word && word.length > 1) {
-    shuffled = word.slice(1) + word[0];
-  }
+    if (mixed.join("") === scrambleAnswer) {
+        mixed.reverse();
+    }
 
-  return shuffled;
-}
-
-function newScrambleWord() {
-  currentWord = gameWords[Math.floor(Math.random() * gameWords.length)];
-  $("scrambleWord").textContent = shuffleWord(currentWord);
-  $("scrambleInput").value = "";
-  $("scrambleInput").focus();
+    $("scrambledWord").textContent = mixed.join("");
+    $("scrambleInput").value = "";
+    $("scrambleResult").textContent = "";
 }
 
 function checkScramble() {
-  const answer = $("scrambleInput").value.trim().toLocaleUpperCase("tr-TR");
+    const answer = $("scrambleInput").value.trim().toLowerCase();
 
-  if (answer === currentWord) {
-    scrambleScore += 10;
-    $("scrambleScore").textContent = scrambleScore;
-    $("scrambleResult").textContent = "Doğru! +10 puan 🎉";
-    playSound(800, 0.1);
-    newScrambleWord();
-  } else {
-    $("scrambleResult").textContent = "Yanlış cevap, tekrar dene!";
-    playSound(180, 0.08);
-  }
+    if (answer === scrambleAnswer) {
+        $("scrambleResult").textContent = "Doğru cevap! Tebrikler.";
+    } else {
+        $("scrambleResult").textContent = "Yanlış cevap, tekrar dene.";
+    }
 }
 
-$("scrambleBtn").addEventListener("click", checkScramble);
+// Olay dinleyicileri
 
-$("scrambleInput").addEventListener("keydown", event => {
-  if (event.key === "Enter") checkScramble();
+document.querySelectorAll(".nav-btn").forEach(button => {
+    button.addEventListener("click", () => {
+        showPage(button.dataset.page);
+    });
 });
 
-newScrambleWord();
-loadProfile();
-resetTest();
-renderRecords();
+$("logo")?.addEventListener("click", () => showPage("test"));
+
+$("typingInput").addEventListener("input", handleInput);
+
+$("restartBtn").addEventListener("click", startTest);
+$("againBtn").addEventListener("click", startTest);
+
+$("duration").addEventListener("change", startTest);
+$("language").addEventListener("change", startTest);
+
+$("soundToggle").addEventListener("click", () => {
+    soundEnabled = !soundEnabled;
+    $("soundToggle").textContent = soundEnabled ? "Ses açık" : "Ses kapalı";
+});
+
+$("reactionStart").addEventListener("click", startReaction);
+$("reactionArea").addEventListener("click", reactionClick);
+
+$("scrambleStart").addEventListener("click", startScramble);
+$("scrambleCheck").addEventListener("click", checkScramble);
+
+$("saveProfile").addEventListener("click", () => {
+    const name = $("username").value.trim() || "Oyuncu";
+
+    localStorage.setItem("yh_profile", JSON.stringify({ name }));
+
+    updateProfile();
+    alert("Profil kaydedildi!");
+});
+
+// İlk açılış
+
+startTest();
+updateProfile();
