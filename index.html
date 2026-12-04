@@ -1,247 +1,181 @@
+
 <!DOCTYPE html>
 <html lang="tr">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="theme-color" content="#090d12">
-    <meta name="description" content="YazıHız ile klavye yazma hızını ölç, WPM rekorunu kır ve gelişimini takip et.">
-    <title>YazıHız | Klavye Hız Testi</title>
-    <link rel="stylesheet" href="style.css">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>YazıHız - Klavye Hız Testi</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
 </head>
 <body>
-
 <header class="navbar">
-    <a href="#" class="logo" onclick="showPage('test');return false">
-        Yazı<span>Hız</span>.
-    </a>
-
-    <nav>
-        <button class="nav-btn active" data-page="test">Test</button>
-        <button class="nav-btn" data-page="leaderboard">Liderlik</button>
-        <button class="nav-btn" data-page="history">İstatistikler</button>
-        <button class="nav-btn" data-page="records">Rekorlar</button>
-        <button class="nav-btn" data-page="profile">Profil</button>
-    </nav>
-
-    <div class="user-mini" id="userMini">👤 Misafir</div>
+  <a class="logo" href="#" data-home><span class="logo-icon">Y</span> Yazı<span>Hız</span></a>
+  <nav>
+    <button class="nav-btn active" data-page="test">Hız Testi</button>
+    <button class="nav-btn" data-page="leaderboard">Liderlik</button>
+    <button class="nav-btn" data-page="history">Geçmiş</button>
+    <button class="nav-btn" data-page="records">Rekorlar</button>
+    <button class="nav-btn" data-page="games">Mini Oyunlar</button>
+    <button class="nav-btn" data-page="profile">Profil</button>
+  </nav>
+  <div class="user-mini" id="userMini">Misafir</div>
 </header>
 
 <main class="container">
+  <section class="page active" id="test">
+    <div class="hero">
+      <div class="eyebrow">KLAVYE HIZINI KEŞFET</div>
+      <h1>Ne kadar <span>hızlısın?</span></h1>
+      <p>Yaz, hızını ölç, rekorunu kır!</p>
+    </div>
 
-    <!-- TEST SAYFASI -->
-    <section class="page active" id="test">
-
-        <div class="hero">
-            <div class="tag">⌨ KLAVYE PERFORMANS MERKEZİ</div>
-            <h1>Hızını keşfet, <span>rekorunu kır.</span></h1>
-            <p>Yazma hızını ölç, gelişimini takip et ve kendini geliştir.</p>
+    <div class="settings-panel">
+      <div class="setting-group">
+        <label>Süre</label>
+        <div class="segmented">
+          <button class="option-btn" data-time="15">15 sn</button>
+          <button class="option-btn active" data-time="30">30 sn</button>
+          <button class="option-btn" data-time="60">60 sn</button>
+          <button class="option-btn" data-time="120">120 sn</button>
         </div>
-
-        <div class="test-card">
-
-            <div class="settings">
-                <div>
-                    <label>SÜRE</label>
-                    <div class="options" id="timeOptions">
-                        <button class="option active" data-time="15">15 sn</button>
-                        <button class="option" data-time="30">30 sn</button>
-                        <button class="option" data-time="60">60 sn</button>
-                        <button class="option" data-time="120">120 sn</button>
-                    </div>
-                </div>
-
-                <div>
-                    <label>MOD</label>
-                    <div class="options" id="modeOptions">
-                        <button class="option active" data-mode="words">Kelimeler</button>
-                        <button class="option" data-mode="sentences">Cümleler</button>
-                    </div>
-                </div>
-            </div>
-
-            <div class="stats">
-                <div class="stat">
-                    <label>WPM</label>
-                    <strong id="wpm">0</strong>
-                </div>
-                <div class="stat">
-                    <label>DOĞRULUK</label>
-                    <strong id="accuracy">100%</strong>
-                </div>
-                <div class="stat">
-                    <label>SÜRE</label>
-                    <strong id="timer">15</strong>
-                </div>
-                <div class="stat">
-                    <label>HATALI</label>
-                    <strong id="errors">0</strong>
-                </div>
-            </div>
-
-            <div class="progress-track">
-                <div id="progress"></div>
-            </div>
-
-            <div class="typing-area" id="typingArea">
-                <div id="textDisplay" class="text-display"></div>
-                <textarea id="typingInput"
-                    autocomplete="off"
-                    autocorrect="off"
-                    autocapitalize="off"
-                    spellcheck="false"
-                    aria-label="Klavye test alanı"></textarea>
-                <div class="hint" id="hint">
-                    Başlamak için metne tıkla ve yazmaya başla.
-                </div>
-            </div>
-
-            <div class="controls">
-                <span>İlk tuşa bastığında süre başlayacak.</span>
-                <button class="btn-secondary" id="restartBtn">↻ Yeniden Başlat</button>
-            </div>
-
-            <div class="sound-row">
-                <label for="soundToggle">Ses efektleri</label>
-                <input type="checkbox" id="soundToggle" checked>
-            </div>
+      </div>
+      <div class="setting-group">
+        <label>Dil</label>
+        <div class="segmented">
+          <button class="option-btn active" data-language="tr">Türkçe</button>
+          <button class="option-btn" data-language="en">İngilizce</button>
         </div>
+      </div>
+      <div class="setting-group sound-setting">
+        <label>Ses efektleri</label>
+        <button class="sound-toggle active" id="soundToggle">Açık 🔊</button>
+      </div>
+    </div>
 
-        <div class="result-card" id="resultCard">
-            <div class="trophy">🏆</div>
-            <h2>Harika iş çıkardın!</h2>
-            <p>Test sonuçların hazır.</p>
+    <div class="stats-grid">
+      <div class="stat-card"><span>HIZ</span><strong id="wpm">0</strong><small>WPM</small></div>
+      <div class="stat-card"><span>DOĞRULUK</span><strong id="accuracy">%100</strong><small>Başarı oranı</small></div>
+      <div class="stat-card"><span>KALAN SÜRE</span><strong id="timer">30</strong><small>Saniye</small></div>
+      <div class="stat-card"><span>HATALI</span><strong id="errors">0</strong><small>Karakter</small></div>
+    </div>
 
-            <div class="result-grid">
-                <div><label>WPM</label><strong id="finalWpm">0</strong></div>
-                <div><label>DOĞRULUK</label><strong id="finalAccuracy">0%</strong></div>
-                <div><label>HATA</label><strong id="finalErrors">0</strong></div>
-                <div><label>REKOR</label><strong id="finalBest">0</strong></div>
-            </div>
+    <div class="typing-card">
+      <div class="typing-top">
+        <span><i class="live-dot"></i> YAZMA ALANI</span>
+        <span id="typingStatus">Başlamak için yazmaya başla</span>
+      </div>
+      <div class="typing-area" id="typingArea">
+        <div class="text-display" id="textDisplay"></div>
+        <textarea id="typingInput" autocomplete="off" autocapitalize="off"
+          spellcheck="false" aria-label="Yazma alanı"
+          placeholder="Buraya yazmaya başla..."></textarea>
+      </div>
+      <div class="typing-bottom">
+        <span>Hızdan önce doğruluğa odaklan.</span>
+        <button class="reset-btn" id="resetBtn">↻ Yeniden başlat</button>
+      </div>
+    </div>
 
-            <p id="resultMessage" class="result-message"></p>
-            <button class="btn-primary" id="againBtn">↻ Tekrar Dene</button>
-        </div>
+    <div class="result-panel hidden" id="resultPanel">
+      <div class="result-icon">🏆</div>
+      <h2>Test tamamlandı!</h2>
+      <p>İşte test sonuçların.</p>
+      <div class="result-stats">
+        <div><strong id="resultWpm">0</strong><span>WPM</span></div>
+        <div><strong id="resultAccuracy">%0</strong><span>Doğruluk</span></div>
+        <div><strong id="resultErrors">0</strong><span>Hata</span></div>
+      </div>
+      <p id="newRecordMessage" class="record-message"></p>
+      <button class="primary-btn" id="againBtn">Tekrar dene</button>
+    </div>
+  </section>
 
-        <div class="info-grid">
-            <article class="info-box">
-                <span>⚡</span>
-                <h3>WPM Nedir?</h3>
-                <p>Bir dakikada yazabildiğin kelime sayısıdır.</p>
-            </article>
-            <article class="info-box">
-                <span>🎯</span>
-                <h3>Doğruluk</h3>
-                <p>Yazdığın karakterlerin doğru olma oranıdır.</p>
-            </article>
-            <article class="info-box">
-                <span>🏆</span>
-                <h3>Rekorunu Kır</h3>
-                <p>En iyi sonuçlarını kaydet ve gelişimini izle.</p>
-            </article>
-        </div>
-    </section>
+  <section class="page" id="leaderboard">
+    <div class="page-heading">
+      <div class="eyebrow">YARIŞMA ZAMANI</div>
+      <h1>Günlük <span>Liderlik</span></h1>
+      <p>Bugünün en iyi hız sonuçları.</p>
+    </div>
+    <div class="info-note">Bu liste şu an yalnızca bu tarayıcıda kaydedilen sonuçları gösterir.</div>
+    <div class="table-card">
+      <div class="table-heading"><span>Sıra</span><span>Kullanıcı</span><span>Hız</span><span>Doğruluk</span></div>
+      <div id="leaderboardList"></div>
+    </div>
+  </section>
 
-    <!-- LİDERLİK TABLOSU -->
-    <section class="page" id="leaderboard">
-        <div class="page-heading">
-            <div class="tag">🏆 YARIŞMA MERKEZİ</div>
-            <h1>Günlük <span>Liderlik Tablosu</span></h1>
-            <p>Bugünün en yüksek hız sonuçları.</p>
-        </div>
+  <section class="page" id="history">
+    <div class="page-heading">
+      <div class="eyebrow">GELİŞİMİNİ TAKİP ET</div>
+      <h1>Hız <span>Geçmişin</span></h1>
+      <p>Önceki test sonuçların.</p>
+    </div>
+    <div class="chart-card">
+      <h3>WPM gelişim grafiği</h3>
+      <canvas id="historyChart"></canvas>
+    </div>
+    <div class="table-card" id="historyList"></div>
+  </section>
 
-        <div class="panel">
-            <div class="panel-header">
-                <h2>🏅 Günün En İyileri</h2>
-                <span id="leaderDate"></span>
-            </div>
-            <div id="leaderList" class="leader-list"></div>
-            <p class="small-note">Bu liste yalnızca bu tarayıcıdaki kayıtları gösterir.</p>
-        </div>
-    </section>
+  <section class="page" id="records">
+    <div class="page-heading">
+      <div class="eyebrow">KİŞİSEL BAŞARILARIN</div>
+      <h1>Kişisel <span>Rekorlar</span></h1>
+      <p>En iyi performansların burada.</p>
+    </div>
+    <div class="record-grid">
+      <div class="record-card"><span>En yüksek hız</span><strong id="bestWpm">0</strong><small>WPM</small></div>
+      <div class="record-card"><span>En iyi doğruluk</span><strong id="bestAccuracy">%0</strong><small>Doğruluk</small></div>
+      <div class="record-card"><span>Toplam test</span><strong id="totalTests">0</strong><small>Test</small></div>
+    </div>
+  </section>
 
-    <!-- İSTATİSTİKLER -->
-    <section class="page" id="history">
-        <div class="page-heading">
-            <div class="tag">📊 GELİŞİMİNİ TAKİP ET</div>
-            <h1>Hız <span>Geçmişim</span></h1>
-            <p>Son testlerdeki performansını incele.</p>
-        </div>
+  <section class="page" id="games">
+    <div class="page-heading">
+      <div class="eyebrow">EĞLENCE ZAMANI</div>
+      <h1>Mini <span>Oyunlar</span></h1>
+      <p>Hem eğlen hem becerilerini geliştir.</p>
+    </div>
+    <div class="games-grid">
+      <div class="game-card">
+        <div class="game-emoji">⚡</div>
+        <h2>Refleks Testi</h2>
+        <p>Ekran yeşile döndüğünde olabildiğince hızlı tıkla.</p>
+        <div class="reaction-box" id="reactionBox">Başlamak için butona bas</div>
+        <button class="primary-btn" id="reactionBtn">Oyunu Başlat</button>
+        <p id="reactionResult" class="game-result"></p>
+      </div>
+      <div class="game-card">
+        <div class="game-emoji">🔤</div>
+        <h2>Kelime Avı</h2>
+        <p>Karışık harflerden doğru kelimeyi bul.</p>
+        <div class="scramble-word" id="scrambleWord">HAZIR</div>
+        <input id="scrambleInput" class="game-input" placeholder="Kelimeyi yaz..." autocomplete="off">
+        <button class="primary-btn" id="scrambleBtn">Kontrol Et</button>
+        <p id="scrambleResult" class="game-result"></p>
+        <p>Puan: <strong id="scrambleScore">0</strong></p>
+      </div>
+    </div>
+  </section>
 
-        <div class="stats-summary">
-            <div class="panel"><label>TEST SAYISI</label><strong id="totalTests">0</strong></div>
-            <div class="panel"><label>ORTALAMA WPM</label><strong id="averageWpm">0</strong></div>
-            <div class="panel"><label>EN YÜKSEK WPM</label><strong id="highestWpm">0</strong></div>
-        </div>
-
-        <div class="panel chart-panel">
-            <h2>📈 WPM Gelişim Grafiği</h2>
-            <canvas id="historyChart"></canvas>
-            <p class="small-note">Son 10 testinin hız sonuçları.</p>
-        </div>
-    </section>
-
-    <!-- REKORLAR -->
-    <section class="page" id="records">
-        <div class="page-heading">
-            <div class="tag">🥇 KİŞİSEL BAŞARILAR</div>
-            <h1>Kişisel <span>Rekorlarım</span></h1>
-            <p>Şimdiye kadar ulaştığın en iyi sonuçlar.</p>
-        </div>
-
-        <div class="record-grid">
-            <div class="record-box">
-                <span>⚡</span>
-                <label>EN YÜKSEK WPM</label>
-                <strong id="recordWpm">0</strong>
-            </div>
-            <div class="record-box">
-                <span>🎯</span>
-                <label>EN İYİ DOĞRULUK</label>
-                <strong id="recordAccuracy">0%</strong>
-            </div>
-            <div class="record-box">
-                <span>⌨️</span>
-                <label>TOPLAM TEST</label>
-                <strong id="recordTests">0</strong>
-            </div>
-        </div>
-
-        <div class="panel">
-            <h2>Sonuç Geçmişi</h2>
-            <div id="recordList"></div>
-        </div>
-    </section>
-
-    <!-- PROFİL -->
-    <section class="page" id="profile">
-        <div class="page-heading">
-            <div class="tag">👤 HESAP MERKEZİ</div>
-            <h1>Kullanıcı <span>Profilim</span></h1>
-            <p>Kişisel bilgilerini düzenle.</p>
-        </div>
-
-        <div class="panel profile-panel">
-            <div class="avatar" id="avatar">A</div>
-            <h2 id="profileName">Misafir</h2>
-            <p class="small-note">YazıHız kullanıcısı</p>
-
-            <label for="nameInput">KULLANICI ADI</label>
-            <input id="nameInput" type="text" maxlength="20"
-                   placeholder="Adını yaz...">
-
-            <button class="btn-primary" id="saveProfile">Profili Kaydet</button>
-
-            <p id="profileMessage" class="small-note"></p>
-        </div>
-    </section>
-
+  <section class="page" id="profile">
+    <div class="page-heading">
+      <div class="eyebrow">HESABIN</div>
+      <h1>Kullanıcı <span>Profilin</span></h1>
+      <p>Bilgilerini düzenle.</p>
+    </div>
+    <div class="profile-card">
+      <div class="avatar" id="profileAvatar">?</div>
+      <label for="profileName">Kullanıcı adı</label>
+      <input id="profileName" class="game-input" maxlength="20" placeholder="Adını yaz">
+      <button class="primary-btn" id="saveProfile">Profili Kaydet</button>
+      <p id="profileMessage"></p>
+    </div>
+  </section>
 </main>
 
-<footer>
-    <span>© 2026 YazıHız. Tüm hakları saklıdır.</span>
-    <span>Alihan tarafından geliştirildi ♥</span>
-</footer>
-
+<footer>YazıHız © 2026 · Hızını keşfet, rekorunu kır!</footer>
 <script src="script.js"></script>
 </body>
 </html>
