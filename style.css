@@ -1,3 +1,4 @@
+
 * {
     margin: 0;
     padding: 0;
@@ -289,7 +290,7 @@ button:hover {
 
 .result-grid {
     display: grid;
-    grid-template-columns: repeat(3, 1fr);
+    grid-template-columns: repeat(4, 1fr);
     gap: 15px;
     margin-bottom: 20px;
 }
@@ -318,6 +319,8 @@ button:hover {
 .hidden {
     display: none !important;
 }
+
+/* Bilgilendirme alanı */
 
 .info-section {
     margin-top: 55px;
@@ -372,18 +375,23 @@ button:hover {
     font-size: 14px;
 }
 
+/* Tablolar */
+
 .table-row {
     display: grid;
     grid-template-columns: 0.5fr 2fr 1fr 1fr;
     gap: 10px;
     padding: 15px;
     border-bottom: 1px solid #263641;
+    align-items: center;
 }
 
 .table-head {
     color: var(--green);
     font-weight: bold;
 }
+
+/* Mini oyunlar */
 
 .games-grid {
     display: grid;
@@ -419,6 +427,26 @@ button:hover {
     margin: 12px 0;
 }
 
+/* Kelime karıştırma görünümü */
+
+.scramble-word-box {
+    margin: 22px 0;
+    padding: 18px;
+    background: #0a1118;
+    border: 1px solid #263641;
+    border-radius: 12px;
+}
+
+#scrambledWord {
+    display: inline-block;
+    margin: 0;
+    color: var(--green);
+    font-size: 28px;
+    letter-spacing: 9px;
+    text-transform: uppercase;
+    overflow-wrap: anywhere;
+}
+
 .reaction-area {
     padding: 35px 10px;
     background: var(--panel2);
@@ -434,6 +462,8 @@ button:hover {
 .reaction-area.ready {
     background: #188f5d;
 }
+
+/* Profil */
 
 .profile-panel {
     max-width: 500px;
@@ -469,6 +499,8 @@ footer {
     font-size: 13px;
 }
 
+/* Mobil uyumluluk */
+
 @media (max-width: 700px) {
     .navbar {
         flex-direction: column;
@@ -488,7 +520,7 @@ footer {
     }
 
     .result-grid {
-        grid-template-columns: 1fr;
+        grid-template-columns: repeat(2, 1fr);
     }
 
     .container {
@@ -498,5 +530,10 @@ footer {
 
     .text-display {
         font-size: 16px;
+    }
+
+    #scrambledWord {
+        letter-spacing: 5px;
+        font-size: 22px;
     }
 }
