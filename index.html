@@ -9,7 +9,7 @@
 <body>
 
 <header class="navbar">
-    <a href="#" class="logo" data-page="test">Yazı<span>Hız</span></a>
+    <a href="#" id="logo" class="logo">Yazı<span>Hız</span></a>
 
     <nav>
         <button class="nav-btn active" data-page="test">Hız Testi</button>
@@ -31,7 +31,7 @@
 
         <div class="settings">
             <div class="setting-group">
-                <label>Dil</label>
+                <label for="language">Dil</label>
                 <select id="language">
                     <option value="tr">Türkçe</option>
                     <option value="en">İngilizce</option>
@@ -39,7 +39,7 @@
             </div>
 
             <div class="setting-group">
-                <label>Süre</label>
+                <label for="duration">Süre</label>
                 <select id="duration">
                     <option value="15">15 saniye</option>
                     <option value="30" selected>30 saniye</option>
@@ -91,18 +91,33 @@
             ></textarea>
 
             <div class="typing-footer">
-                <span>yazdıkça metin devam eder</span>
+                <span>Her kelimeden sonra boşluk bırakıp devam et</span>
                 <button id="restartBtn">Yeniden başlat</button>
             </div>
         </div>
 
         <div id="result-panel" class="result-panel hidden">
             <h2>Test tamamlandı!</h2>
+
             <div class="result-grid">
-                <div><span>WPM</span><strong id="finalWpm">0</strong></div>
-                <div><span>Doğruluk</span><strong id="finalAccuracy">%0</strong></div>
-                <div><span>Hatalar</span><strong id="finalErrors">0</strong></div>
+                <div>
+                    <span>WPM</span>
+                    <strong id="finalWpm">0</strong>
+                </div>
+                <div>
+                    <span>Doğruluk</span>
+                    <strong id="finalAccuracy">%0</strong>
+                </div>
+                <div>
+                    <span>Hatalar</span>
+                    <strong id="finalErrors">0</strong>
+                </div>
+                <div>
+                    <span>Yazılan harf</span>
+                    <strong id="finalChars">0</strong>
+                </div>
             </div>
+
             <button id="againBtn">Tekrar dene</button>
         </div>
 
@@ -123,19 +138,19 @@
                 <article class="info-card">
                     <div class="info-icon">🎯</div>
                     <h3>Doğruluk nedir?</h3>
-                    <p>Doğruluk oranı, yazdığın karakterlerin ne kadarının doğru olduğunu gösterir. Daha iyi sonuç için hızın kadar doğruluğuna da dikkat et.</p>
+                    <p>Doğruluk oranı, yazdığın karakterlerin ne kadarının doğru olduğunu gösterir. Hızın kadar doğruluğuna da dikkat et.</p>
                 </article>
 
                 <article class="info-card">
                     <div class="info-icon">🚀</div>
                     <h3>Nasıl hızlanabilirsin?</h3>
-                    <p>Düzenli pratik yap, klavyeye sürekli bakmamaya çalış ve önce doğru yazmaya odaklan. Zamanla hızın gelişebilir.</p>
+                    <p>Düzenli pratik yap, klavyeye sürekli bakmamaya çalış ve önce doğru yazmaya odaklan.</p>
                 </article>
 
                 <article class="info-card">
                     <div class="info-icon">📊</div>
                     <h3>WPM seviyeleri</h3>
-                    <p>20-30 WPM başlangıç, 40-60 WPM orta, 60-80 WPM iyi, 80 WPM üzeri ise oldukça hızlı bir yazma performansıdır.</p>
+                    <p>20-30 WPM başlangıç, 40-60 WPM orta, 60-80 WPM iyi, 80 WPM üzeri oldukça hızlı bir yazma performansıdır.</p>
                 </article>
             </div>
         </section>
@@ -146,9 +161,13 @@
             <h1>Liderlik tablosu</h1>
             <p>En iyi performanslarını burada gör.</p>
         </div>
+
         <div class="panel">
             <div class="table-row table-head">
-                <span>Sıra</span><span>Oyuncu</span><span>WPM</span><span>Doğruluk</span>
+                <span>Sıra</span>
+                <span>Oyuncu</span>
+                <span>WPM</span>
+                <span>Doğruluk</span>
             </div>
             <div id="leaderboardList"></div>
         </div>
@@ -182,8 +201,13 @@
                 <div class="game-icon">🔤</div>
                 <h2>Kelime karıştırma</h2>
                 <p>Karışık harflerden doğru kelimeyi bul.</p>
+
                 <button id="scrambleStart">Yeni kelime</button>
-                <h2 id="scrambledWord">?</h2>
+
+                <div class="scramble-word-box">
+                    <h2 id="scrambledWord">?</h2>
+                </div>
+
                 <input id="scrambleInput" placeholder="Kelimeyi yaz">
                 <button id="scrambleCheck">Kontrol et</button>
                 <p id="scrambleResult"></p>
@@ -198,9 +222,10 @@
         </div>
 
         <div class="panel profile-panel">
-            <label>Kullanıcı adı</label>
+            <label for="username">Kullanıcı adı</label>
             <input id="username" placeholder="Kullanıcı adın">
             <button id="saveProfile">Kaydet</button>
+
             <div class="profile-stats">
                 <p>En iyi WPM: <strong id="bestWpm">0</strong></p>
                 <p>Toplam test: <strong id="totalTests">0</strong></p>
