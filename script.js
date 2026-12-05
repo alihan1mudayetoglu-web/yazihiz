@@ -2,89 +2,79 @@ const $ = (id) => document.getElementById(id);
 
 // METİN HAVUZU
 
-const wordPools = {
-    tr: [
-        "yazılım geliştirmek yeni fikirler üretmek ve teknolojiyi keşfetmek çok eğlencelidir",
-        "klavye kullanma hızını artırmak için her gün düzenli olarak pratik yapmalısın",
-        "başarılı olmak için sabırlı olmalı ve kendini geliştirmeye devam etmelisin",
-        "bilgisayar dünyasında öğrenilecek çok fazla yeni bilgi ve heyecan verici konu vardır",
-        "programlama mantığını anlamak yeni projeler oluşturmanın en önemli adımlarından biridir",
-        "teknoloji sayesinde hayatımızı kolaylaştıran birçok farklı uygulama geliştirebiliriz",
-        "her gün yeni bilgiler öğrenmek ve öğrendiklerini uygulamak oldukça önemlidir",
-        "kod yazmak problem çözme yeteneğini ve yaratıcılığı geliştirmeye yardımcı olur",
-        "gelecekte başarılı projeler geliştirmek için düzenli çalışmak gerekir",
-        "bilgisayar programları belirli komutlar kullanılarak oluşturulur",
-        "internet sayesinde dünyanın farklı yerlerindeki insanlarla iletişim kurabiliriz",
-        "web tasarımı yapmak için html css ve javascript gibi teknolojiler kullanılır",
-        "bir projeye başlamadan önce plan yapmak işleri kolaylaştırır",
-        "yeni bir programlama dili öğrenmek zaman ve sabır gerektirir",
-        "teknoloji her geçen gün gelişmeye ve değişmeye devam ediyor",
-        "yaratıcı düşünmek farklı problemlere yeni çözümler bulmamızı sağlar",
-        "bilgisayar başında çalışırken düzenli aralar vermek önemlidir",
-        "küçük projeler yapmak büyük projelere hazırlanmanın güzel bir yoludur",
-        "öğrendiklerini tekrar etmek bilgilerin daha kalıcı olmasını sağlar",
-        "başlangıçta zor görünen konular zamanla daha kolay hale gelir",
-        "bir web sitesi tasarlarken kullanıcı deneyimine dikkat edilmelidir",
-        "javascript web sayfalarına etkileşim kazandırmak için kullanılır",
-        "html bir web sayfasının temel yapısını oluşturur",
-        "css sayesinde web sitelerine renk ve tasarım ekleyebiliriz",
-        "yeni teknolojileri takip etmek yazılım alanında önemlidir",
-        "hataları bulmak ve düzeltmek yazılım geliştirmenin doğal bir parçasıdır",
-        "her başarılı proje küçük bir fikirle başlayabilir",
-        "düzenli çalışma hedeflerine ulaşmana yardımcı olur",
-        "öğrenmek için meraklı olmak ve araştırmaya devam etmek gerekir",
-        "bilgisayar oyunları farklı yazılım teknolojileriyle geliştirilebilir",
-        "tasarım yaparken renklerin birbiriyle uyumlu olması önemlidir",
-        "hızlı yazmak kadar doğru yazmak da önem taşır",
-        "klavyede parmaklarını doğru konumlandırmak yazma hızını geliştirebilir",
-        "tekrar yapmak öğrendiğin becerileri güçlendirir",
-        "yeni bir şey denemekten korkmamalısın",
-        "başarıya ulaşmak için kararlı olmak gerekir",
-        "geleceğin teknolojileri hayatımızı farklı şekillerde değiştirebilir",
-        "yazılım dünyasında sürekli yeni şeyler öğrenebilirsin",
-        "bir problemi çözmenin birden fazla yolu olabilir",
-        "iyi bir yazılımcı ayrıntılara dikkat eder",
-        "kodlarını düzenli yazmak projelerini yönetmeni kolaylaştırır",
-        "güzel bir tasarım kullanıcının dikkatini çekebilir",
-        "internet bilgiye ulaşmayı oldukça kolaylaştırmıştır",
-        "bilgisayarlar verilen komutları hızlı bir şekilde işler",
-        "yapay zeka birçok farklı alanda kullanılmaktadır",
-        "gelecekte daha gelişmiş teknolojiler hayatımıza girebilir",
-        "sabırlı olmak öğrenme sürecinin önemli bir parçasıdır",
-        "her gün biraz ilerlemek uzun vadede büyük fark yaratır",
-        "yeni bir fikir geliştirmek için çevrene dikkatlice bakabilirsin",
-        "öğrenmek sadece okulda değil günlük hayatta da devam eder",
-        "kendine güvenmek yeni projelere başlamanı kolaylaştırır"
-    ],
 
-    en: [
-        "learning new skills and creating exciting projects can make every day more interesting",
-        "practice every day and improve your typing speed with patience and confidence",
-        "technology gives people many opportunities to create useful things and solve problems",
-        "keep learning new things and never stop exploring the world of programming",
-        "typing faster requires practice focus accuracy and a comfortable keyboard position",
-        "building new projects helps you improve your programming skills",
-        "computer science is an interesting field with many opportunities",
-        "small steps can lead to great achievements over time",
-        "every new project teaches you something valuable",
-        "creative thinking helps people solve difficult problems",
-        "web development combines design and programming",
-        "learning javascript can help you build interactive websites",
-        "practice makes your typing skills better every day",
-        "technology continues to change the world around us",
-        "good programmers are always ready to learn new things",
-        "a simple idea can become an amazing project",
-        "focus and patience are important when learning to code",
-        "computers can process information very quickly",
-        "building websites is a great way to practice programming",
-        "every mistake is an opportunity to learn something new",
-        "keep improving your skills and exploring new ideas",
-        "the internet connects people from all around the world",
-        "good design makes websites easier to use",
-        "learning to solve problems is an important skill",
-        "never stop discovering new things about technology"
-    ]
-};
+const wordsTR = [
+    "bilgisayar", "klavye", "yazılım", "programlama", "internet",
+    "teknoloji", "gelecek", "başarı", "çalışmak", "öğrenmek",
+    "geliştirmek", "hayat", "dünya", "kitap", "kalem",
+    "okul", "arkadaş", "mutluluk", "özgürlük", "zaman",
+    "hızlı", "yavaş", "düşünce", "yaratıcılık", "bilgi",
+    "kodlama", "website", "tasarım", "güvenlik", "veri",
+    "ekran", "işlemci", "donanım", "uygulama", "dosya",
+    "klasör", "sistem", "oyun", "eğlence", "başlangıç",
+    "hedef", "çözüm", "proje", "gelişim", "başarmak",
+    "çalışma", "dikkat", "odaklanmak", "deneyim", "fikir",
+    "bilim", "doğa", "şehir", "orman", "deniz",
+    "güneş", "yağmur", "bulut", "rüzgar", "yıldız",
+    "müzik", "film", "sanat", "spor", "futbol",
+    "takım", "maç", "oyuncu", "antrenman", "enerji",
+    "sağlık", "zihin", "hafıza", "dostluk", "yardım",
+    "paylaşmak", "üretmek", "keşfetmek", "araştırmak", "anlamak",
+    "anlatmak", "konuşmak", "dinlemek", "yazmak", "okumak",
+    "çizmek", "planlamak", "yönetmek", "çözmek", "güçlü",
+    "akıllı", "sabırlı", "düzenli", "dijital", "modern",
+    "hizmet", "bağlantı", "tarayıcı", "sunucu", "robot"
+];
+
+const wordsEN = [
+    "computer", "keyboard", "software", "programming", "internet",
+    "technology", "future", "success", "working", "learning",
+    "development", "world", "book", "school", "friend",
+    "happiness", "freedom", "time", "fast", "slow",
+    "thinking", "creativity", "knowledge", "coding", "website",
+    "design", "security", "data", "screen", "processor",
+    "hardware", "application", "file", "folder", "system",
+    "game", "entertainment", "beginning", "target", "solution",
+    "project", "improvement", "achievement", "focus", "experience",
+    "idea", "challenge", "developer", "creative", "science",
+    "nature", "city", "forest", "ocean", "sun",
+    "rain", "cloud", "wind", "star", "music",
+    "movie", "art", "sport", "football", "team",
+    "match", "player", "training", "energy", "health",
+    "mind", "memory", "friendship", "help", "sharing",
+    "creating", "discover", "research", "understand", "explain",
+    "speaking", "listening", "writing", "reading", "drawing",
+    "planning", "managing", "solving", "powerful", "smart",
+    "patient", "organized", "digital", "modern", "service",
+    "connection", "browser", "server", "robot", "network"
+];
+
+// Rastgele kelime seç
+function getRandomWord(language = "both") {
+    let wordList;
+
+    if (language === "tr") {
+        wordList = wordsTR;
+    } else if (language === "en") {
+        wordList = wordsEN;
+    } else {
+        wordList = [...wordsTR, ...wordsEN];
+    }
+
+    return wordList[Math.floor(Math.random() * wordList.length)];
+}
+
+// İstenen sayıda rastgele kelime üret
+function generateWords(count = 50, language = "both") {
+    return Array.from(
+        { length: count },
+        () => getRandomWord(language)
+    );
+}
+
+// Örnek:
+console.log(generateWords(50, "both"));
+
 
 function randomPhrase() {
     const language = $("language").value;
